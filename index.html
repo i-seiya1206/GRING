@@ -407,9 +407,9 @@ select:disabled {
 <script src="https://cdn.jsdelivr.net/npm/react-dom@17/umd/react-dom.development.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
 <script type="text/babel">
-// Data (no changes)
+// Data (updated with new location)
 const basePlans = [
-  { id: 'all-in', name: 'オールインパッケージプラン', price: 330000, description: 'プラン内容：撮影(写真・ムービー)・ヘアメイク・ムービー編集・Ishibashi Seiya指名料・ロケーション1ヶ所(移動費込/施設利用料を除く)・新郎新婦衣装・装飾小物(使い放題)・ブーケ1点\n ※追加費用：スタジオ撮影の場合の施設利用料、遠方撮影の場合の移動費'},
+  { id: 'all-in', name: 'オールインパッケージプラン', price: 330000, description: 'プラン内容:撮影(写真・ムービー)・ヘアメイク・ムービー編集・Ishibashi Seiya指名料・ロケーション1ヶ所(移動費込/施設利用料を除く)・新郎新婦衣装・装飾小物(使い放題)・ブーケ1点\n ※追加費用:スタジオ撮影の場合の施設利用料、遠方撮影の場合の移動費'},
   { id: 'photo-movie-hairmake', name: '写真+ムービー+ヘアメイクプラン', price: 258500 },
   { id: 'photo-hairmake', name: '写真+ヘアメイクプラン', price: 148500 },
   { id: 'movie-hairmake', name: 'ムービー+ヘアメイクプラン', price: 192500 },
@@ -440,6 +440,7 @@ const locations = [
   { id: 'lakeside-classic-karuizawa', name: 'Lakeside Classic Location(軽井沢)', price: 27500 },
   { id: 'green-field-karuizawa', name: 'Green Field Location(軽井沢)', price: 27500 },
   { id: 'botanical-boat-chiba', name: 'Botanical Boat Location（千葉）', price: 11000, description: 'ボートにお花装飾の場合は別途 ¥11,000' },
+  { id: 'botanical-boat-forest', name: 'Botanical Boat & Forest Location', price: 22000 },
   { id: 'classic-villa-chiba', name: 'Classic Villa Location(千葉)', price: 38500, description: '施設利用料 ¥33,000+移動費¥5,500'},
   { id: 'gake-studio-chiba', name: 'Gake-studio Location(千葉)', price: 55000, description: '施設利用料 ¥35,000+移動費¥15,000'},
 ];
@@ -645,7 +646,7 @@ function EstimationResult({ selectedPlan, selectedOptions, selectedLocation }) {
       const locationPrice = selectedPlan === 'all-in' ? 0 : locationInfo.price;
       text += `- ロケーション: ${locationInfo.name} - ¥${locationPrice.toLocaleString()}${selectedPlan === 'all-in' ? ' (プランに含まれる)' : ''}\n`;
     }
-    text += `\n【合計金額（税込み）】\n¥${totalPrice.toLocaleString()}`;
+    text += `\n【合計金額(税込み)】\n¥${totalPrice.toLocaleString()}`;
     return text;
   };
   
@@ -655,7 +656,7 @@ function EstimationResult({ selectedPlan, selectedOptions, selectedLocation }) {
     if (!planInfo) return; 
     const textToCopy = generateCopyText();
     navigator.clipboard.writeText(textToCopy).then(() => {
-      setCopySuccess('コピーしました！');
+      setCopySuccess('コピーしました!');
       setTimeout(() => setCopySuccess(''), 3000); 
     }, () => {
       setCopySuccess('コピーに失敗しました');
@@ -737,7 +738,7 @@ function EstimationResult({ selectedPlan, selectedOptions, selectedLocation }) {
             aria-live="polite" 
             aria-atomic="true"
           >
-            合計金額（税込み）: ¥{totalPrice.toLocaleString()}
+            合計金額(税込み): ¥{totalPrice.toLocaleString()}
           </div>
           
           <div className="actions">
