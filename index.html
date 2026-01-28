@@ -407,7 +407,7 @@ select:disabled {
 <script src="https://cdn.jsdelivr.net/npm/react-dom@17/umd/react-dom.development.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
 <script type="text/babel">
-// Data (updated with new location)
+// Data (updated: removed two-locations option, added two new locations)
 const basePlans = [
   { id: 'all-in', name: 'オールインパッケージプラン', price: 330000, description: 'プラン内容:撮影(写真・ムービー)・ヘアメイク・ムービー編集・Ishibashi Seiya指名料・ロケーション1ヶ所(移動費込/施設利用料を除く)・新郎新婦衣装・装飾小物(使い放題)・ブーケ1点\n ※追加費用:スタジオ撮影の場合の施設利用料、遠方撮影の場合の移動費'},
   { id: 'photo-movie-hairmake', name: '写真+ムービー+ヘアメイクプラン', price: 258500 },
@@ -418,7 +418,6 @@ const basePlans = [
   { id: 'photo-only', name: '写真撮影のみプラン', price: 99000 },
 ];
 const options = [
-  { id: 'two-locations', name: '2ロケーション撮影(洋館 & forest and sea location)', price: 55000, description: '※施設利用料及び移動費含む' },
   { id: 'bride-rental', name: '新婦衣装レンタル', price: 33000 },
   { id: 'groom-rental', name: '新郎衣装レンタル', price: 33000 },
   { id: 'ishibashi-shimei', name: 'Isibasi Seiya 指名', price: 22000 },
@@ -430,6 +429,7 @@ const options = [
 const locations = [
   { id: 'sandy-ocean', name: 'sandy Ocean location (千葉)', price: 11000 },
   { id: 'forest-sea', name: 'forest and sea location(千葉)', price: 5500 },
+  { id: 'forest-location', name: 'Forest Location', price: 11000 },
   { id: 'strata-ocean', name: 'strata Ocean location (千葉)', price: 16500 },
   { id: 'rocky-ocean-kana', name: 'rocky Ocean location (神奈川)', price: 22000 },
   { id: 'rocky-island-kana', name: 'Rocky island location (神奈川)', price: 22000 },
@@ -442,6 +442,7 @@ const locations = [
   { id: 'botanical-boat-chiba', name: 'Botanical Boat Location（千葉）', price: 11000, description: 'ボートにお花装飾の場合は別途 ¥11,000' },
   { id: 'botanical-boat-forest', name: 'Botanical Boat & Forest Location', price: 22000 },
   { id: 'classic-villa-chiba', name: 'Classic Villa Location(千葉)', price: 38500, description: '施設利用料 ¥33,000+移動費¥5,500'},
+  { id: 'forest-sea-classic-villa', name: 'Forest・Sea & Classic Villa', price: 55000 },
   { id: 'gake-studio-chiba', name: 'Gake-studio Location(千葉)', price: 55000, description: '施設利用料 ¥35,000+移動費¥15,000'},
 ];
   
@@ -583,7 +584,6 @@ function EstimationResult({ selectedPlan, selectedOptions, selectedLocation }) {
   const [totalPrice, setTotalPrice] = React.useState(0);
   const [animatePrice, setAnimatePrice] = React.useState(false);
 
-  const isTwoLocationOptionSelected = selectedOptions.includes('two-locations');
   const isRemoteShootSelected = selectedOptions.includes('remote-shoot');
 
   React.useEffect(() => {
@@ -598,8 +598,8 @@ function EstimationResult({ selectedPlan, selectedOptions, selectedLocation }) {
         }
       }
     });
-    // Add location price only if not included in an option (like two-locations or remote-shoot)
-    if (locationInfo && selectedPlan !== 'all-in' && !isTwoLocationOptionSelected && !isRemoteShootSelected) {
+    // Add location price only if not included in remote-shoot option
+    if (locationInfo && selectedPlan !== 'all-in' && !isRemoteShootSelected) {
       currentTotal += locationInfo.price;
     }
     
@@ -613,7 +613,7 @@ function EstimationResult({ selectedPlan, selectedOptions, selectedLocation }) {
         setTotalPrice(0);
         setPrevTotalPrice(0);
     }
-  }, [selectedPlan, selectedOptions, selectedLocation, planInfo, optionsInfo, locationInfo, prevTotalPrice, isTwoLocationOptionSelected, isRemoteShootSelected]);
+  }, [selectedPlan, selectedOptions, selectedLocation, planInfo, optionsInfo, locationInfo, prevTotalPrice, isRemoteShootSelected]);
 
   const generateCopyText = () => {
     let text = `【選択プラン】\n`;
@@ -640,8 +640,6 @@ function EstimationResult({ selectedPlan, selectedOptions, selectedLocation }) {
     
     if (isRemoteShootSelected) {
         text += `- ロケーション: 撮影場所別途ご相談 (オプションに含まれます)\n`;
-    } else if (isTwoLocationOptionSelected) {
-        text += `- ロケーション: 2ロケーション撮影 (オプションに含まれます)\n`;
     } else if (locationInfo) { 
       const locationPrice = selectedPlan === 'all-in' ? 0 : locationInfo.price;
       text += `- ロケーション: ${locationInfo.name} - ¥${locationPrice.toLocaleString()}${selectedPlan === 'all-in' ? ' (プランに含まれる)' : ''}\n`;
@@ -711,11 +709,6 @@ function EstimationResult({ selectedPlan, selectedOptions, selectedLocation }) {
                     <div>遠方撮影</div>
                     <div><span className="description">(オプションに含まれます)</span></div>
                 </div>
-            ) : isTwoLocationOptionSelected ? (
-                 <div className="result-detail">
-                    <div>2ロケーション撮影</div>
-                    <div><span className="description">(オプションに含まれます)</span></div>
-                </div>
             ) : locationInfo ? (
               <div className="result-detail">
                 <div>{locationInfo.name}</div>
@@ -770,7 +763,6 @@ function App() {
   const [selectedLocation, setSelectedLocation] = React.useState('');
   const [showOptionsAndLocation, setShowOptionsAndLocation] = React.useState(false); 
   
-  const isTwoLocationOptionSelected = selectedOptions.includes('two-locations');
   const isRemoteShootSelected = selectedOptions.includes('remote-shoot');
 
   const handlePlanChange = (planId) => {
@@ -790,25 +782,19 @@ function App() {
     if (newSelectedOptions.includes(optionId)) {
       newSelectedOptions = newSelectedOptions.filter(id => id !== optionId);
     } else {
-      // Handle mutually exclusive options
-      if (optionId === 'two-locations' && newSelectedOptions.includes('remote-shoot')) {
-        newSelectedOptions = newSelectedOptions.filter(id => id !== 'remote-shoot');
-      } else if (optionId === 'remote-shoot' && newSelectedOptions.includes('two-locations')) {
-        newSelectedOptions = newSelectedOptions.filter(id => id !== 'two-locations');
-      }
       newSelectedOptions.push(optionId);
     }
     setSelectedOptions(newSelectedOptions);
 
-    // If "2ロケーション撮影" or "remote-shoot" is selected, clear any manually selected location.
-    if (newSelectedOptions.includes('two-locations') || newSelectedOptions.includes('remote-shoot')) {
+    // If "remote-shoot" is selected, clear any manually selected location.
+    if (newSelectedOptions.includes('remote-shoot')) {
       setSelectedLocation('');
     }
   };
   
   const handleLocationChange = (locationId) => {
-    // Only allow location change if neither "2ロケーション撮影" nor "remote-shoot" is selected.
-    if (!isTwoLocationOptionSelected && !isRemoteShootSelected) {
+    // Only allow location change if "remote-shoot" is not selected.
+    if (!isRemoteShootSelected) {
       setSelectedLocation(locationId || '');
     }
   };
@@ -816,10 +802,7 @@ function App() {
   // Determine if location selection should be disabled and the message
   let locationDisabled = false;
   let locationDisabledMessage = "";
-  if (isTwoLocationOptionSelected) {
-      locationDisabled = true;
-      locationDisabledMessage = "2ロケーション撮影オプションに含まれます。";
-  } else if (isRemoteShootSelected) {
+  if (isRemoteShootSelected) {
       locationDisabled = true;
       locationDisabledMessage = "撮影場所は別途ご相談ください";
   }
